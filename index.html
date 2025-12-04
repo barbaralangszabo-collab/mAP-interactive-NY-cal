@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>How Do I Get There? – London Directions Practice</title>
+
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+<style>
+  body { margin: 0; font-family: Arial, sans-serif; }
+  .app { display: flex; height: 100vh; }
+  #map { flex: 1; }
+
+  .sidebar {
+    width: 340px;
+    background: #fafafa;
+    padding: 16px;
+    border-right: 1px solid #ccc;
+    overflow-y: auto;
+  }
+
+  select, textarea {
+    width: 100%;
+    padding: 6px;
+    margin-bottom: 10px;
+    font-size: 14px;
+  }
+
+  textarea { height: 100px; resize: vertical; }
+
+  /* Red destination select button */
+  select#destinationSelect {
+    background: #ffdddd;
+    border: 1px solid #cc0000;
+    color: #660000;
+    font-weight: bold;
+  }
+  select#destinationSelect option {
+    color: black;
+  }
+
+  .expr-box {
+    background: #fff;
+    border: 1px solid #ddd;
+    padding: 10px;
+    border-radius: 8px;
+  }
+
+  .expr-box ul { padding-left: 18px; }
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <div class="sidebar">
+    <h2>How Do I Get There? – London Directions</h2>
+
+    <p><b>Short Instructions (Pair Work)</b></p>
+    <ul>
+      <li>Start at <b>Buckingham Palace</b>.</li>
+      <li>Choose a destination.</li>
+      <li>Student A asks: “How do I get to …?”</li>
+      <li>Student B gives directions.</li>
+      <li>Look at the map and describe the route.</li>
+      <li>Change roles and choose another place.</li>
+    </ul>
+
+    <hr />
+
+    <p><b>Starting point:</b> Buckingham Palace (FIXED)</p>
+
+    <label><b>Select a destination:</b></label>
+    <select id="destinationSelect">
+      <option value="">— choose —</option>
+
+      <!-- Original Destinations -->
+      <option value="51.5007,-0.1246">Big Ben</option>
+      <option value="51.5033,-0.1195">London Eye</option>
+      <option value="51.5089,-0.1283">National Gallery</option>
+      <option value="51.5119,-0.1235">Covent Garden</option>
+      <option value="51.5107,-0.1300">Leicester Square</option>
+      <option value="51.5101,-0.1337">Piccadilly Circus</option>
+      <option value="51.5073,-0.1657">Hyde Park</option>
+      <option value="51.5030,-0.1439">Green Park</option>
+      <option value="51.5024,-0.1340">St James’s Park</option>
+      <option value="51.5313,-0.1569">Regent’s Park</option>
+      <option value="51.5194,-0.1270">British Museum</option>
+      <option value="51.4967,-0.1764">Natural History Museum</option>
+      <option value="51.4978,-0.1745">Science Museum</option>
+      <option value="51.4966,-0.1722">Victoria & Albert Museum</option>
+      <option value="51.4881,-0.1281">Tate Britain</option>
+      <option value="51.5076,-0.0994">Tate Modern</option>
+      <option value="51.5154,-0.1410">Oxford Circus</option>
+      <option value="51.4996,-0.1635">Harrods</option>
+      <option value="51.5136,-0.1400">Carnaby Street</option>
+      <option value="51.5410,-0.1466">Camden Market</option>
+      <option value="51.5054,-0.0900">Borough Market</option>
+      <option value="51.5033,-0.1147">Waterloo Station</option>
+      <option value="51.5153,-0.1754">Paddington Station</option>
+      <option value="51.5308,-0.1238">King’s Cross Station</option>
+      <option value="51.5030,-0.1196">Westminster Bridge</option>
+      <option value="51.5078,-0.0877">London Bridge</option>
+      <option value="51.5094,-0.0760">Tower of London</option>
+      <option value="51.5055,-0.0754">Tower Bridge</option>
+      <option value="51.5155,-0.0922">St Paul's Cathedral</option>
+      <option value="51.5126,-0.0994">Millennium Bridge</option>
+
+      <!-- Extra existing -->
+      <option value="51.4750,-0.0300">Deptford Market</option>
+      <option value="51.4840,-0.3018">Kew Gardens</option>
+      <option value="51.5485,-0.0554">Finsbury Park</option>
+      <option value="51.5098,-0.0759">Sky Garden</option>
+      <option value="51.5045,-0.0195">O2 Arena</option>
+
+      <!-- NEW DESTINATIONS -->
+      <option value="51.5035,-0.1527">Wellington Arch</option>
+      <option value="51.4780,-0.0015">Greenwich Park</option>
+      <option value="51.4769,-0.0005">Royal Observatory</option>
+      <option value="51.5120,-0.0989">One New Change</option>
+      <option value="51.5064,-0.1272">Trafalgar Square</option>
+      <option value="51.5079,-0.0877">The Shard</option>
+      <option value="51.4723,-0.0587">Brixton Market</option>
+      <option value="51.5560,-0.2796">Wembley Stadium</option>
+      <option value="51.5030,-0.0196">North Greenwich Pier</option>
+      <option value="51.5152,-0.0724">Liverpool Street Station</option>
+      <option value="51.5074,-0.0177">Canary Wharf</option>
+      <option value="51.4375,-0.1240">Crystal Palace Park</option>
+    </select>
+
+    <label><b>Students’ directions:</b></label>
+    <textarea id="studentText"></textarea>
+
+    <h3>Useful expressions (A1–A2)</h3>
+    <div class="expr-box">
+      <b>Asking for directions</b>
+      <ul>
+        <li>Excuse me, where is …?</li>
+        <li>How do I get to …?</li>
+        <li>Is this the way to …?</li>
+        <li>Can I walk there?</li>
+        <li>Is it far?</li>
+        <li>Which way is …?</li>
+        <li>Can you show me on the map?</li>
+        <li>Do you know where … is?</li>
+        <li>Am I going the right way?</li>
+        <li>Is it near here?</li>
+        <li>Is there a sign for …?</li>
+        <li>Can I get there from here?</li>
+        <li>What street is it on?</li>
+      </ul>
+
+      <b>Giving directions</b>
+      <ul>
+        <li>Go straight (ahead).</li>
+        <li>Turn left.</li>
+        <li>Turn right.</li>
+        <li>Go past the …</li>
+        <li>Walk along this street.</li>
+        <li>Cross the road.</li>
+        <li>It’s on your left.</li>
+        <li>It’s on your right.</li>
+        <li>It’s next to the …</li>
+        <li>It’s opposite the …</li>
+        <li>It’s behind the …</li>
+        <li>Keep going.</li>
+        <li>Stop at the corner.</li>
+        <li>Take the first left.</li>
+        <li>Take the first right.</li>
+        <li>Go back the way you came.</li>
+        <li>Walk across the bridge.</li>
+        <li>Walk over the bridge.</li>
+        <li>Go through the park.</li>
+        <li>Walk through the park.</li>
+        <li>Follow this road.</li>
+        <li>Walk as far as …</li>
+        <li>It’s very close.</li>
+        <li>It’s a five-minute walk.</li>
+        <li>You’ll see it ahead.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="map"></div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+// -------------------------------
+// MAP INITIALISATION
+// -------------------------------
+const ORS_API_KEY = "YOUR_API_KEY_HERE";
+
+const londonBounds = L.latLngBounds([51.47,-0.25],[51.54,0.05]);
+
+const map = L.map("map", {
+  maxBounds: londonBounds,
+  maxBoundsViscosity: 0.8,
+  minZoom: 12
+}).setView([51.5014, -0.1419], 14);
+
+L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
+  { maxZoom: 20 }
+).addTo(map);
+
+// Start marker
+const startPoint = [51.5014, -0.1419];
+L.marker(startPoint).addTo(map).bindPopup("Start: Buckingham Palace");
+
+// -------------------------------
+// ROUTING LOGIC
+// -------------------------------
+let destMarker = null;
+let routeLine = null;
+
+document.getElementById("destinationSelect").addEventListener("change", chooseDestination);
+
+async function chooseDestination(){
+  const value = document.getElementById("destinationSelect").value;
+  if(!value) return;
+
+  const [lat, lng] = value.split(",").map(Number);
+  const dest = [lat, lng];
+
+  if(destMarker) map.removeLayer(destMarker);
+  if(routeLine) map.removeLayer(routeLine);
+
+  // Fully red destination marker with shadow
+  destMarker = L.marker(dest, {
+    icon: L.icon({
+      iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png",
+      shadowUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-shadow.png",
+      iconSize: [25, 41],
+      iconAnchor: [12, 41],
+      popupAnchor: [1, -34],
+      shadowSize: [41, 41]
+    })
+  }).addTo(map).bindPopup("Destination");
+
+  await drawRoute(startPoint, dest);
+}
+
+async function drawRoute(start, end){
+  const url = "https://api.openrouteservice.org/v2/directions/foot-walking/geojson";
+
+  const body = {
+    coordinates: [
+      [start[1], start[0]],
+      [end[1], end[0]]
+    ]
+  };
+
+  try {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": ORS_API_KEY
+      },
+      body: JSON.stringify(body)
+    });
+
+    if(!res.ok){
+      alert("Routing error — check your API key.");
+      return;
+    }
+
+    const data = await res.json();
+
+    if(!data.features || !data.features.length){
+      alert("No route found.");
+      return;
+    }
+
+    const coords = data.features[0].geometry.coordinates;
+    const latlngs = coords.map(c => [c[1], c[0]]);
+
+    if(routeLine) map.removeLayer(routeLine);
+    routeLine = L.polyline(latlngs, {color:"red", weight:4}).addTo(map);
+
+    map.fitBounds(routeLine.getBounds(), {padding:[40,40]});
+
+  } catch(err){
+    alert("Network error contacting routing service.");
+  }
+}
+</script>
+
+</body>
+</html>
